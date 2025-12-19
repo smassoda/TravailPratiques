@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Prédiction du prix immobilier</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 40px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 0.9em;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 25px;
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      background: #4f7cff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3b66e0;
+    }
+
+    pre {
+      margin-top: 20px;
+      padding: 15px;
+      background: #111;
+      color: #0f0;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🏠 Prédiction du prix d’une maison</h1>
+
+<div class="container">
+  <div class="grid">
+    <div><label>MSSubClass</label><input id="MSSubClass" value="20"></div>
+    <div><label>OverallQual</label><input id="OverallQual" value="7"></div>
+    <div><label>OverallCond</label><input id="OverallCond" value="5"></div>
+
+    <div><label>YearRemodAdd</label><input id="YearRemodAdd" value="2003"></div>
+    <div><label>BsmtFullBath</label><input id="BsmtFullBath" value="1"></div>
+    <div><label>Fireplaces</label><input id="Fireplaces" value="0"></div>
+
+    <div><label>GarageCars</label><input id="GarageCars" value="2"></div>
+    <div><label>YrSold</label><input id="YrSold" value="2008"></div>
+    <div><label>LotFrontage</label><input id="LotFrontage" value="65"></div>
+
+    <div><label>GrLivArea</label><input id="GrLivArea" value="1710"></div>
+    <div><label>1stFlrSF</label><input id="FirstFlrSF" value="856"></div>
+	
+	<div>
+       <label>FireplaceQu</label>
+       <select id="FireplaceQu">
+       
+        <option value="TA" selected>TA (Typical)</option>
+        <option value="Gd">Gd (Good)</option>
+        <option value="Ex">Ex (Excellent)</option>
+        <option value="Fa">Fa (Fair)</option>
+        <option value="Po">Po (Poor)</option>
+      </select>
+    </div>
+
+    <div><label>MSZoning</label><input id="MSZoning" value="RL"></div>
+    <div><label>Neighborhood</label><input id="Neighborhood" value="CollgCr"></div>
+    <div><label>RoofStyle</label><input id="RoofStyle" value="Gable"></div>
+
+    <div><label>MasVnrType</label><input id="MasVnrType" value="BrkFace"></div>
+    <div><label>BsmtQual</label><input id="BsmtQual" value="Gd"></div>
+    <div><label>BsmtExposure</label><input id="BsmtExposure" value="No"></div>
+
+    <div><label>HeatingQC</label><input id="HeatingQC" value="Ex"></div>
+    <div><label>CentralAir</label><input id="CentralAir" value="Y"></div>
+    <div><label>KitchenQual</label><input id="KitchenQual" value="Gd"></div>
+
+    <div><label>GarageType</label><input id="GarageType" value="Attchd"></div>
+    <div><label>GarageFinish</label><input id="GarageFinish" value="RFn"></div>
+    <div><label>PavedDrive</label><input id="PavedDrive" value="Y"></div>
+  </div>
+
+  <button onclick="sendPrediction()">🔮 Lancer la prédiction</button>
+
+  <pre id="result"></pre>
+</div>
+
+<script>
+async function sendPrediction() {
+  const payload = {
+    inputs: [{
+      MSSubClass: Number(MSSubClass.value),
+      OverallQual: Number(OverallQual.value),
+      OverallCond: Number(OverallCond.value),
+      YearRemodAdd: Number(YearRemodAdd.value),
+      BsmtFullBath: Number(BsmtFullBath.value),
+      Fireplaces: Number(Fireplaces.value),
+      GarageCars: Number(GarageCars.value),
+      YrSold: Number(YrSold.value),
+      LotFrontage: Number(LotFrontage.value),
+      GrLivArea: Number(GrLivArea.value),
+      "1stFlrSF": Number(FirstFlrSF.value),
+      MSZoning: MSZoning.value,
+      Neighborhood: Neighborhood.value,
+      RoofStyle: RoofStyle.value,
+      MasVnrType: MasVnrType.value,
+      BsmtQual: BsmtQual.value,
+      BsmtExposure: BsmtExposure.value,
+      HeatingQC: HeatingQC.value,
+      CentralAir: CentralAir.value,
+      KitchenQual: KitchenQual.value,
+	  FireplaceQu: FireplaceQu.value,
+      GarageType: GarageType.value,
+      GarageFinish: GarageFinish.value,
+      PavedDrive: PavedDrive.value
+    }]
+  };
+
+  try {
+    const response = await fetch("/v1/predict/regression", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const text = await response.text();
+
+    try {
+      const data = JSON.parse(text);
+      document.getElementById("result").textContent =
+        JSON.stringify(data, null, 2);
+    } catch {
+      document.getElementById("result").textContent =
+        "❌ Réponse non JSON reçue :\n\n" + text;
+    }
+
+  } catch (err) {
+    document.getElementById("result").textContent =
+      "❌ Erreur réseau : " + err.message;
+  }
+}
+</script>
+
+</body>
+</html>
